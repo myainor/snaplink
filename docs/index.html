@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>snaplink: a tiny, self-hosted link shortener</title>
+<meta name="description" content="Zero-dependency link shortener for Node. One data file, instant redirects, your own domain. Server, CLI or library. Apache-2.0.">
+<link rel="canonical" href="https://myainor.github.io/snaplink/">
+<meta property="og:title" content="snaplink: a tiny, self-hosted link shortener">
+<meta property="og:description" content="Turn a 78-character link into 31. Your server, your domain, no third party. Zero dependencies.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://myainor.github.io/snaplink/">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236d5efc'/%3E%3Cpath d='M22 38l20-12M22 26h8M34 38h8' stroke='white' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0d12;--panel:#12151d;--line:#222735;--text:#e9ecf3;--muted:#99a2b5;--accent:#7c6cff;--accent2:#35d0a5;--code:#0a0c11;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#f7f8fb;--panel:#fff;--line:#e3e6ee;--text:#151821;--muted:#586079;--accent:#5b4bf0;--accent2:#0a9a76;--code:#f0f2f8;color-scheme:light}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:60rem;margin:0 auto;padding:0 1.25rem}
+nav{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 0}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.15rem;color:var(--text)}
+.brand i{width:1.7rem;height:1.7rem;border-radius:.5rem;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:.95rem}
+nav .links{display:flex;gap:1.1rem;font-size:.95rem}
+nav .links a{color:var(--muted)}nav .links a:hover{color:var(--text);text-decoration:none}
+.hero{padding:3.5rem 0 2.5rem;text-align:center}
+.hero h1{font-size:clamp(2rem,5.5vw,3.3rem);line-height:1.1;margin:0 0 1rem;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{max-width:38rem;margin:0 auto 1.6rem;color:var(--muted);font-size:1.12rem}
+.btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:.7rem 1.2rem;border-radius:.7rem;font-weight:600;border:1px solid var(--line);color:var(--text);background:var(--panel)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.compare{margin:2.4rem auto 0;max-width:46rem;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1.2rem 1.3rem}
+.compare small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;margin-bottom:.25rem}
+.compare code{display:block;word-break:break-all;font:.92rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.long{color:var(--muted)}
+.short{color:var(--accent2);font-size:1.15rem !important;font-weight:600}
+.compare hr{border:0;border-top:1px dashed var(--line);margin:1rem 0}
+section{padding:2.6rem 0;border-top:1px solid var(--line)}
+section h2{margin:0 0 .4rem;font-size:1.6rem;letter-spacing:-.01em}
+section>p.sub{margin:0 0 1.4rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:.9rem;padding:1.05rem 1.1rem}
+.card h3{margin:0 0 .3rem;font-size:1.02rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+pre{background:var(--code);border:1px solid var(--line);border-radius:.8rem;padding:1rem 1.1rem;overflow:auto;font:.88rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:.7rem 0 1.1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+p code,li code,td code{background:var(--code);border:1px solid var(--line);border-radius:.35rem;padding:.08rem .35rem}
+table{width:100%;border-collapse:collapse;font-size:.93rem;background:var(--panel);border:1px solid var(--line);border-radius:.8rem;overflow:hidden}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto}
+ul.plain{padding-left:1.2rem;margin:.4rem 0}ul.plain li{margin:.3rem 0}
+.note{border-left:3px solid var(--accent2);background:var(--panel);padding:.8rem 1rem;border-radius:0 .6rem .6rem 0;color:var(--muted);margin:1rem 0}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--muted);font-size:.92rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><i>&#8627;</i> snaplink</a>
+    <div class="links"><a href="#quick">Quick start</a><a href="#api">API</a><a href="#deploy">Deploy</a><a href="https://github.com/myainor/snaplink">GitHub</a></div>
+  </nav>
+
+  <header class="hero">
+    <h1>Short links on <em>your own</em> server.</h1>
+    <p class="lead">snaplink is a tiny, self-hosted link shortener for Node. Zero dependencies, one file of data, redirects that never wait for the disk. Run it as a server, a CLI, or a library.</p>
+    <div class="btns">
+      <a class="btn primary" href="#quick">Get started</a>
+      <a class="btn" href="https://github.com/myainor/snaplink">View on GitHub</a>
+    </div>
+    <div class="compare" aria-label="Before and after">
+      <small>Before: 78 characters</small>
+      <code class="long">https://freelysta.com/invite/h1EuEhA6e1cZvCGw7MSqiCAGgqA2/WLyv8a97GqTDGjZmKVOz</code>
+      <hr>
+      <small>After: 31 characters</small>
+      <code class="short">https://freelysta.com/i/Frfd6Rj</code>
+    </div>
+  </header>
+
+  <section id="why">
+    <h2>Why another shortener?</h2>
+    <p class="sub">Built for <a href="https://freelysta.com">Freelysta</a>, where every client invite link carried two long database IDs and was painful to paste into WhatsApp and SMS. Third-party shorteners put someone else between you and your customer, and can start showing ads, expire links or shut down. This one is a few hundred lines you can read in an evening.</p>
+    <div class="grid">
+      <div class="card"><h3>Zero dependencies</h3><p>Node 20 or newer. <code>npm install</code> pulls in nothing else.</p></div>
+      <div class="card"><h3>One file of data</h3><p>Links live in a single append-only file. Back it up with <code>cp</code>, inspect it with <code>grep</code>.</p></div>
+      <div class="card"><h3>Fast redirects</h3><p>Served from memory. Visit counts are batched, so a redirect never waits for the disk.</p></div>
+      <div class="card"><h3>Same URL, same link</h3><p>Sharing again never makes duplicates. Custom aliases and expiry dates are built in.</p></div>
+      <div class="card"><h3>Hard to misuse</h3><p>Only http(s), no private addresses, and an allow-list of hosts so your domain can't launder phishing links.</p></div>
+      <div class="card"><h3>Private</h3><p>Counts visits only. No IP addresses, user agents or cookies are stored.</p></div>
+    </div>
+  </section>
+
+  <section id="quick">
+    <h2>Quick start</h2>
+    <p class="sub">Three minutes, no database.</p>
+<pre>git clone https://github.com/myainor/snaplink.git &amp;&amp; cd snaplink
+
+export SNAPLINK_BASE_URL=http://localhost:8787
+export SNAPLINK_API_KEY=$(openssl rand -hex 24)
+export SNAPLINK_ALLOWED_HOSTS=example.com,*.example.com
+npm start
+
+# another terminal, same SNAPLINK_API_KEY
+export SNAPLINK_URL=http://localhost:8787
+node bin/snaplink.js add https://example.com/a/very/long/path?with=params
+# http://localhost:8787/Frfd6Rj</pre>
+    <p>Install it as a command with <code>npm install -g snaplink</code>, then <code>snaplink serve | add | list | stats | rm</code>.</p>
+  </section>
+
+  <section id="api">
+    <h2>HTTP API</h2>
+    <p class="sub">Send <code>Authorization: Bearer &lt;SNAPLINK_API_KEY&gt;</code>. Create links from your backend, never from browser code.</p>
+<pre># create: 201 for a new link, 200 if that URL already had one
+curl -X POST https://go.example.com/api/links \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/offer?utm_source=mail"}'
+
+# options: "alias": "summer-sale", "ttlSeconds": 86400, "expiresAt": "2027-01-01T00:00:00Z", "unique": true
+
+GET    /api/links?limit=20&amp;q=offer     list, newest first
+GET    /api/links/{code}              one link with its visit count
+DELETE /api/links/{code}              remove
+
+GET    /{code}                        302 to the destination (404 unknown, 410 expired)</pre>
+    <p>Errors are JSON, for example <code>{"error":"host_not_allowed","message":"..."}</code>.</p>
+  </section>
+
+  <section id="library">
+    <h2>As a library</h2>
+    <p class="sub">Create links straight from your own code, or mount the redirect handler inside Express.</p>
+<pre>import { createShortener, FileStore } from 'snaplink';
+
+const links = createShortener({
+  baseUrl: 'https://go.example.com',
+  store: new FileStore({ dir: './data' }),
+  allowedHosts: ['example.com', '*.example.com'],
+});
+await links.open();
+
+const { shortUrl } = await links.create({ url: 'https://example.com/a/very/long/path' });
+await links.close(); // flushes visit counts</pre>
+    <p>Need Postgres, Redis or Mongo? A store is just an object with <code>open, get, findByUrl, put, delete, hit, list, count, close</code>. See <a href="https://github.com/myainor/snaplink/blob/main/examples/custom-store.js">examples/custom-store.js</a>.</p>
+  </section>
+
+  <section id="config">
+    <h2>Settings</h2>
+    <p class="sub">Everything is an environment variable.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Variable</th><th>Default</th><th>What it does</th></tr>
+      <tr><td><code>SNAPLINK_BASE_URL</code></td><td>required</td><td>Public address of short links: <code>https://go.example.com</code> or with a path <code>https://example.com/s</code>.</td></tr>
+      <tr><td><code>SNAPLINK_API_KEY</code></td><td>none</td><td>Secret for create/list/delete, 16+ characters. Unset means the API is off and only redirects work.</td></tr>
+      <tr><td><code>SNAPLINK_ALLOWED_HOSTS</code></td><td>any public host</td><td>Hosts links may point to, e.g. <code>example.com,*.example.com</code>. Set this.</td></tr>
+      <tr><td><code>SNAPLINK_DATA_DIR</code></td><td><code>./data</code></td><td>Where <code>links.jsonl</code> lives.</td></tr>
+      <tr><td><code>SNAPLINK_PORT</code> / <code>HOST</code></td><td>8787 / 127.0.0.1</td><td>Where it listens. Put nginx or Caddy in front for HTTPS.</td></tr>
+      <tr><td><code>SNAPLINK_CODE_LENGTH</code></td><td>7</td><td>About 1.7 trillion combinations at 7. Look-alike characters (<code>0 O o 1 l I</code>) are never used.</td></tr>
+      <tr><td><code>SNAPLINK_REDIRECT_STATUS</code></td><td>302</td><td><code>302</code> counts every visit; <code>301</code> lets browsers cache it.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="deploy">
+    <h2>Deploying</h2>
+    <p class="sub">A process manager plus a reverse proxy for HTTPS. Copy-paste files are in <a href="https://github.com/myainor/snaplink/tree/main/examples">examples/</a>: systemd, Docker Compose, and two nginx configs.</p>
+<pre># short links on the domain you already have: https://example.com/s/Ab3xK9q
+location ^~ /s/ {
+    proxy_pass http://127.0.0.1:8787;   # no URI here: the /s/ prefix is kept
+    proxy_set_header Host $host;
+}</pre>
+    <div class="note">Back up <code>links.jsonl</code> with a plain <code>cp</code>. Every change is one appended line, so copying while the server runs is safe.</div>
+    <h3>Honest limits</h3>
+    <ul class="plain">
+      <li>One process writes to one data file. For several servers behind a load balancer, use a shared database store.</li>
+      <li>No dashboard, no accounts, no per-visit analytics (by choice): just a visit count and last-visit time per link.</li>
+      <li>HTTPS and rate limiting of the public redirect route are left to your reverse proxy.</li>
+    </ul>
+  </section>
+
+  <footer>
+    snaplink is open source under the <a href="https://github.com/myainor/snaplink/blob/main/LICENSE">Apache-2.0 license</a>.
+    Made by <a href="https://github.com/myainor">AINOR</a> for <a href="https://freelysta.com">Freelysta</a>.
+    <br><a href="https://github.com/myainor/snaplink/issues">Report a problem</a> &middot; <a href="https://github.com/myainor/snaplink">Source</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "name": "snaplink",
+  "version": "0.1.0",
+  "description": "A tiny, self-hosted link shortener. Zero dependencies, one file of data, redirects that never wait for the disk. Use it as a server, a CLI or a library.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "snaplink": "./bin/snaplink.js"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bin/snaplink.js serve",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/myainor/snaplink.git"
+  },
+  "homepage": "https://myainor.github.io/snaplink/",
+  "bugs": "https://github.com/myainor/snaplink/issues",
+  "keywords": [
+    "url-shortener",
+    "link-shortener",
+    "short-links",
+    "self-hosted",
+    "redirect",
+    "zero-dependencies",
+    "nodejs"
+  ],
+  "author": "Karan Dixit <dixitk941@gmail.com>"
+}

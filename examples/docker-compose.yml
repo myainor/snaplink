@@ -1,0 +1,14 @@
+services:
+  snaplink:
+    build: ..
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      SNAPLINK_BASE_URL: https://go.example.com
+      SNAPLINK_API_KEY: ${SNAPLINK_API_KEY:?set SNAPLINK_API_KEY in .env (openssl rand -hex 24)}
+      SNAPLINK_ALLOWED_HOSTS: example.com,*.example.com
+    volumes:
+      - snaplink-data:/data
+volumes:
+  snaplink-data:

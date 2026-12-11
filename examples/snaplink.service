@@ -1,0 +1,20 @@
+# /etc/systemd/system/snaplink.service
+[Unit]
+Description=snaplink link shortener
+After=network.target
+
+[Service]
+User=snaplink
+WorkingDirectory=/opt/snaplink
+EnvironmentFile=/etc/snaplink.env
+ExecStart=/usr/bin/node bin/snaplink.js serve
+Restart=always
+RestartSec=2
+# The data directory is the only place it writes.
+ProtectSystem=strict
+ReadWritePaths=/var/lib/snaplink
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
