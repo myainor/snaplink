@@ -40,7 +40,16 @@ export class MemoryStore {
     const rec = this.records.get(code);
     if (!rec) return false;
     this.records.delete(code);
-    if (this.byUrl.get(rec.url) === code) this.byUrl.delete(rec.url);
+    if (this.byUrl.get(rec.url) === code) {
+      this.byUrl.delete(rec.url);
+      // The same url can have more than one link (a "unique" one, or one made before this was deleted).
+      // Point the index at the newest survivor so asking again reuses it instead of minting another.
+      let next = null;
+      for (const other of this.records.values()) {
+        if (!other.alias && other.url === rec.url && (!next || other.createdAt > next.createdAt)) next = other;
+      }
+      if (next) this.byUrl.set(next.url, next.code);
+    }
     return true;
   }
 

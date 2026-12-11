@@ -194,6 +194,18 @@ test('FileStore compacts a bloated file on open and drops long-expired links', a
   assert.equal(after.length, 1, 'rewritten to one line per live link');
 });
 
+test('deleting a url\'s newest link falls back to the older one instead of minting another', async () => {
+  const s = createShortener({ store: new MemoryStore(), baseUrl: 'https://s.test' });
+  const a = await s.create({ url: 'https://example.com/page' });
+  const b = await s.create({ url: 'https://example.com/page', unique: true });
+  assert.notEqual(a.code, b.code);
+  assert.equal((await s.create({ url: 'https://example.com/page' })).code, b.code);
+  await s.remove(b.code);
+  const again = await s.create({ url: 'https://example.com/page' });
+  assert.equal(again.code, a.code);
+  assert.equal(again.created, false);
+});
+
 test('MemoryStore and FileStore agree on the contract', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'snaplink-'));
   for (const store of [new MemoryStore(), new FileStore({ dir, flushMs: 10 })]) {
